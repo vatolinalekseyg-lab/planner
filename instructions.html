@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Инструкции — Планировщик задач</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #24323a;
+    --muted: #5d6b73;
+    --brand-1: #3f7a7c;
+    --brand-2: #5b6fb5;
+    --line: rgba(60, 90, 100, 0.12);
+    --glass: rgba(255, 255, 255, 0.62);
+    --glass-strong: rgba(255, 255, 255, 0.85);
+    --base-bg: linear-gradient(160deg, #f1f7f4 0%, #edf1fa 55%, #f8f3ee 100%);
+    --blob-1: rgba(133, 190, 172, 0.45);
+    --blob-2: rgba(140, 160, 225, 0.38);
+    --title-grad: linear-gradient(110deg, #2c5a5e 0%, #44609f 100%);
+    --warn-bg: rgba(214, 150, 40, 0.12);
+    --warn-line: rgba(190, 125, 20, 0.35);
+  }
+  [data-bs-theme="dark"] {
+    --ink: #e8eef0;
+    --muted: #9fb0b8;
+    --brand-1: #4a8c8e;
+    --brand-2: #6b80c7;
+    --line: rgba(255, 255, 255, 0.10);
+    --glass: rgba(255, 255, 255, 0.05);
+    --glass-strong: rgba(20, 28, 32, 0.75);
+    --base-bg: linear-gradient(160deg, #121a1d 0%, #151a26 60%, #1a1a1f 100%);
+    --blob-1: rgba(70, 140, 130, 0.28);
+    --blob-2: rgba(90, 110, 190, 0.26);
+    --title-grad: linear-gradient(110deg, #9fd3c4 0%, #a9b9f0 100%);
+    --warn-bg: rgba(230, 170, 60, 0.12);
+    --warn-line: rgba(230, 170, 60, 0.35);
+  }
+
+  body {
+    font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(70vmax 55vmax at 0% 0%, var(--blob-1), transparent 70%),
+      radial-gradient(65vmax 55vmax at 100% 35%, var(--blob-2), transparent 70%),
+      var(--base-bg);
+    background-repeat: no-repeat;
+  }
+
+  /* ---------- Шапка (как на главной) ---------- */
+  .site-header { background: var(--glass-strong); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .site-header .nav-link { color: var(--muted); font-weight: 500; border-radius: 8px; transition: color .15s ease, background .15s ease; }
+  .site-header .nav-link:hover { color: var(--ink); background: var(--glass); }
+  .site-header .nav-link.active { color: var(--ink); background: var(--glass); font-weight: 700; }
+  .brand { font-weight: 800; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; }
+  .brand::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: linear-gradient(135deg, var(--brand-1), var(--brand-2)); }
+  .btn-brand { color: #fff; border: none; background: linear-gradient(135deg, var(--brand-1) 0%, var(--brand-2) 100%); box-shadow: 0 10px 24px -10px rgba(63, 122, 124, 0.65); transition: transform .15s ease, filter .15s ease; }
+  .btn-brand:hover, .btn-brand:focus-visible { color: #fff; transform: translateY(-2px); filter: brightness(1.06); }
+  .btn-ghost { color: var(--ink); background: var(--glass); border: 1px solid var(--line); font-weight: 600; transition: background .15s ease, border-color .15s ease; }
+  .btn-ghost:hover { color: var(--ink); background: var(--glass-strong); border-color: var(--brand-1); }
+
+  /* ---------- Заголовок страницы ---------- */
+  .page-head { padding: 56px 0 28px; }
+  .pill { display: inline-block; padding: 6px 14px; margin-bottom: 16px; font-size: .85rem; font-weight: 600; color: var(--brand-1); background: var(--glass); border: 1px solid var(--line); border-radius: 999px; }
+  [data-bs-theme="dark"] .pill { color: #9fd3c4; }
+  .page-head h1 { font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; background: var(--title-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .page-head .lead { color: var(--muted); max-width: 620px; }
+
+  /* ---------- Поиск ---------- */
+  .search { max-width: 480px; margin-top: 22px; }
+  .search input { border-radius: 12px; border: 1px solid var(--line); background: var(--glass-strong); color: var(--ink); padding: 11px 16px; }
+  .search input:focus { border-color: var(--brand-1); box-shadow: 0 0 0 3px rgba(63, 122, 124, 0.18); background: var(--glass-strong); color: var(--ink); }
+  .search input::placeholder { color: var(--muted); }
+
+  /* ---------- Навигация по темам ---------- */
+  .toc { position: sticky; top: 92px; background: var(--glass); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+  .toc .label { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 4px 10px 8px; }
+  .toc a { display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 9px; color: var(--ink); text-decoration: none; font-weight: 500; }
+  .toc a:hover { background: var(--glass-strong); }
+  .toc a span { color: var(--muted); font-size: .8rem; font-weight: 600; }
+  @media (max-width: 991.98px) {
+    .toc { position: static; display: flex; flex-wrap: wrap; gap: 4px; padding: 10px; }
+    .toc .label { width: 100%; padding-bottom: 2px; }
+    .toc a { border: 1px solid var(--line); }
+    .toc a span { display: none; }
+  }
+
+  /* ---------- Вопросы и ответы ---------- */
+  .group { scroll-margin-top: 96px; margin-bottom: 34px; }
+  .group h2 { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.01em; margin: 0 0 14px; }
+  details.qa { background: var(--glass-strong); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 10px; transition: border-color .15s ease; }
+  details.qa[open] { border-color: rgba(63, 122, 124, 0.45); }
+  details.qa summary { cursor: pointer; padding: 15px 52px 15px 18px; font-weight: 700; list-style: none; position: relative; }
+  details.qa summary::-webkit-details-marker { display: none; }
+  details.qa summary::after {
+    content: ""; position: absolute; right: 20px; top: 50%; width: 9px; height: 9px; margin-top: -6px;
+    border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .2s ease;
+  }
+  details.qa[open] summary::after { transform: rotate(-135deg); margin-top: -2px; }
+  details.qa summary:focus-visible { outline: 2px solid var(--brand-1); outline-offset: 2px; border-radius: 14px; }
+  details.qa .answer { padding: 0 18px 16px; color: var(--muted); }
+  details.qa .answer p { margin: 0 0 10px; }
+  details.qa .answer p:last-child { margin-bottom: 0; }
+  details.qa .answer b { color: var(--ink); }
+  .where { display: inline-block; padding: 1px 9px; font-size: .85em; font-weight: 600; color: var(--ink); background: var(--glass); border: 1px solid var(--line); border-radius: 7px; white-space: nowrap; }
+  .note { margin-top: 10px; padding: 10px 14px; border-radius: 10px; background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--ink); font-size: .95rem; }
+  .empty-search { display: none; padding: 22px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 14px; }
+
+  .cta { margin: 10px 0 70px; padding: 28px; text-align: center; background: var(--glass-strong); border: 1px solid var(--line); border-radius: 20px; }
+  .cta p { color: var(--muted); margin-bottom: 16px; }
+  footer { border-top: 1px solid var(--line); color: var(--muted); }
+</style>
+<script>
+  (function () {
+    var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.setAttribute("data-bs-theme", dark ? "dark" : "light");
+  })();
+</script>
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+<header class="site-header sticky-top">
+  <div class="container py-3">
+    <div class="row align-items-center gy-2">
+      <nav class="col-12 col-lg-4">
+        <ul class="nav">
+          <li class="nav-item"><a class="nav-link px-3" href="#">Блог</a></li>
+          <li class="nav-item"><a class="nav-link px-3" href="#">О нас</a></li>
+          <li class="nav-item"><a class="nav-link px-3 active" href="instructions.html" aria-current="page">Инструкции</a></li>
+        </ul>
+      </nav>
+      <div class="col-6 col-lg-4 text-lg-center">
+        <a class="brand fs-5" href="index.html">Планировщик</a>
+      </div>
+      <div class="col-6 col-lg-4 text-end">
+        <a class="btn btn-ghost px-4" href="#">Войти</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="flex-grow-1">
+  <section class="page-head">
+    <div class="container">
+      <span class="pill">Инструкции</span>
+      <h1 class="display-5 mb-3">Как пользоваться планировщиком</h1>
+      <p class="lead mb-0">Короткие ответы на частые вопросы: где хранятся данные, как работают экраны и что делать, если что-то пропало.</p>
+      <div class="search">
+        <input type="search" class="form-control" id="q" placeholder="Поиск по вопросам, например «дедлайн»" aria-label="Поиск по инструкции">
+      </div>
+    </div>
+  </section>
+
+  <section class="pb-2">
+    <div class="container">
+      <div class="row g-4">
+        <aside class="col-lg-3">
+          <nav class="toc" aria-label="Темы инструкции">
+            <div class="label">Темы</div>
+            <a href="#data">Ваши данные <span>4</span></a>
+            <a href="#tasks">Задачи <span>5</span></a>
+            <a href="#workouts">Тренировки <span>2</span></a>
+            <a href="#notes">Заметки <span>1</span></a>
+            <a href="#look">Вид и планы <span>2</span></a>
+          </nav>
+        </aside>
+
+        <div class="col-lg-9">
+
+          <section class="group" id="data">
+            <h2>Ваши данные</h2>
+            <details class="qa" open>
+              <summary>Где хранятся мои задачи?</summary>
+              <div class="answer"><p>В вашем браузере, на этом устройстве. На сервер они не отправляются, поэтому видны только вам.</p></div>
+            </details>
+            <details class="qa">
+              <summary>Почему на другом устройстве или в другом браузере всё пусто?</summary>
+              <div class="answer"><p>Данные привязаны к конкретному браузеру. Синхронизации между устройствами пока нет, поэтому каждый браузер ведёт свой собственный список.</p></div>
+            </details>
+            <details class="qa">
+              <summary>Можно ли потерять задачи?</summary>
+              <div class="answer">
+                <p>Да. Они пропадут, если очистить данные сайта в настройках браузера, работать в режиме инкогнито (после закрытия окна ничего не сохраняется) или удалить профиль браузера.</p>
+                <p>Удаление задачи или раздела необратимо: возврата нет.</p>
+                <div class="note">Если задачи важны, не очищайте данные сайтов и не работайте в инкогнито.</div>
+              </div>
+            </details>
+            <details class="qa">
+              <summary>Планируются ли напоминания и синхронизация?</summary>
+              <div class="answer"><p>Да, мы работаем над серверной частью: она позволит открывать планировщик на разных устройствах и получать сообщения в Telegram. Когда они появятся, эта инструкция обновится.</p></div>
+            </details>
+          </section>
+
+          <section class="group" id="tasks">
+            <h2>Задачи</h2>
+            <details class="qa">
+              <summary>Как добавить задачу с дедлайном и приоритетом?</summary>
+              <div class="answer">
+                <p>На экране <span class="where">Задачи</span> в нужном разделе введите название, выберите дату и приоритет (от «Незначительного» до «Критичного») и нажмите «Добавить».</p>
+                <p>Описание и остальные поля меняются в карточке: нажмите на название задачи.</p>
+              </div>
+            </details>
+            <details class="qa">
+              <summary>Как скрыть выполненные задачи?</summary>
+              <div class="answer"><p>На экране <span class="where">Задачи</span>, над разделами, нажмите «Не выполненные». Выбор запоминается: при следующем открытии фильтр останется. Чтобы вернуть всё, нажмите «Все».</p></div>
+            </details>
+            <details class="qa">
+              <summary>Что показывает экран «Сегодня»?</summary>
+              <div class="answer">
+                <p>Задачи со сроком на сегодня и просроченные невыполненные. Выполненные просроченные скрыты, чтобы не мешали. Рядом показаны тренировка дня и закреплённые заметки.</p>
+                <p>Задачу можно добавить прямо с этого экрана: срок поставится «сегодня».</p>
+              </div>
+            </details>
+            <details class="qa">
+              <summary>Что значат красные метки у задач?</summary>
+              <div class="answer">
+                <p><b>«Сегодня»</b> на красном фоне: дедлайн сегодня. <b>«Просрочено»</b> на сплошном красном: дедлайн уже прошёл, а задача не выполнена. «Завтра» и обычные даты не подсвечиваются.</p>
+                <p>Когда вы отмечаете задачу выполненной, тревожная подсветка пропадает.</p>
+              </div>
+            </details>
+            <details class="qa">
+              <summary>Как удалить раздел?</summary>
+              <div class="answer"><p>Нажмите значок корзины в заголовке раздела и подтвердите. Вместе с разделом удалятся все его задачи.</p></div>
+            </details>
+          </section>
+
+          <section class="group" id="workouts">
+            <h2>Тренировки</h2>
+            <details class="qa">
+              <summary>Как составить план тренировок?</summary>
+              <div class="answer">
+                <p>На экране <span class="where">Тренировки</span> укажите упражнения, число повторений в каждом из подходов (до четырёх) и дни (до 30). Планировщик превратит план в чек-листы по дням. Отмечайте подходы по мере выполнения.</p>
+              </div>
+            </details>
+            <details class="qa">
+              <summary>Что будет, если изменить план?</summary>
+              <div class="answer">
+                <p>Отметки сохраняются для тех упражнений, дней и подходов, которые остались в плане. Подходы, которых в новом плане нет, исчезнут вместе с отметками.</p>
+                <div class="note">Перед сохранением планировщик покажет, сколько отмеченных подходов будет удалено.</div>
+              </div>
+            </details>
+          </section>
+
+          <section class="group" id="notes">
+            <h2>Заметки</h2>
+            <details class="qa">
+              <summary>Как закрепить заметку, чтобы она была на экране «Сегодня»?</summary>
+              <div class="answer"><p>В карточке заметки включите «Закрепить». Закреплённые заметки показываются на экране <span class="where">Сегодня</span>, остальные остаются только в разделе «Заметки».</p></div>
+            </details>
+          </section>
+
+          <section class="group" id="look">
+            <h2>Вид и планы</h2>
+            <details class="qa">
+              <summary>Как включить тёмную тему?</summary>
+              <div class="answer"><p>Кнопка с луной или солнцем в шапке планировщика, справа. Пока вы ничего не выбрали, планировщик следует теме вашей системы.</p></div>
+            </details>
+            <details class="qa">
+              <summary>Нужно ли входить в аккаунт?</summary>
+              <div class="answer"><p>Пока нет: планировщик работает без входа и без регистрации. Вход появится вместе с синхронизацией между устройствами.</p></div>
+            </details>
+          </section>
+
+          <div class="empty-search" id="empty">Ничего не найдено. Попробуйте другое слово.</div>
+
+          <div class="cta">
+            <p>Не нашли ответ? Опишите вопрос, и мы добавим его в инструкцию.</p>
+            <a class="btn btn-brand btn-lg px-5 rounded-pill fw-semibold" href="planner.html">Открыть планировщик</a>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="py-4 mt-auto">
+  <div class="container text-center small">© 2026 Планировщик задач</div>
+</footer>
+
+<script>
+  // Поиск: прячет вопросы, где нет введённого слова, и группы без совпадений
+  (function () {
+    var input = document.getElementById("q");
+    var items = Array.prototype.slice.call(document.querySelectorAll("details.qa"));
+    var groups = Array.prototype.slice.call(document.querySelectorAll(".group"));
+    var empty = document.getElementById("empty");
+    // «е» и «ё» считаем одной буквой, у длинных слов отбрасываем окончание: «тёмная» найдёт «тёмную»
+    function norm(s) { return s.toLowerCase().replace(/ё/g, "е"); }
+    function stems(s) {
+      return norm(s).split(/\s+/).filter(Boolean).map(function (w) { return w.length > 4 ? w.slice(0, -2) : w.length === 4 ? w.slice(0, -1) : w; });
+    }
+    input.addEventListener("input", function () {
+      var words = stems(input.value);
+      var q = words.length;
+      var shown = 0;
+      items.forEach(function (d) {
+        var text = norm(d.textContent);
+        var hit = !q || words.every(function (w) { return text.indexOf(w) !== -1; });
+        d.hidden = !hit;
+        if (q && hit) d.open = true;
+        if (hit) shown++;
+      });
+      groups.forEach(function (g) {
+        g.hidden = !g.querySelector("details.qa:not([hidden])");
+      });
+      empty.style.display = shown ? "none" : "block";
+    });
+  })();
+</script>
+
+</body>
+</html>
